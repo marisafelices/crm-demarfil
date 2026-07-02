@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeMarfil CRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { background:#F4F3EB; color:#1C1B2E; font-family:'Inter',sans-serif; margin:0; }
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:#F4F3EB; }
+::-webkit-scrollbar-thumb { background:#D0CEBD; border-radius:2px; }
+.card  { background:#FFFFFF; border:1px solid rgba(0,0,0,0.08); border-radius:1.25rem; }
+.badge { display:inline-flex; align-items:center; padding:2px 10px; border-radius:999px; font-size:0.7rem; font-weight:600; letter-spacing:0.03em; text-transform:uppercase; }
+.btn-primary { background:#004aad; color:#fff; border-radius:999px; padding:8px 20px; font-size:0.875rem; font-weight:600; cursor:pointer; border:none; transition:all 0.18s; }
+.btn-primary:hover { background:#1a6bde; transform:scale(1.02); }
+.btn-ghost { background:transparent; color:#1C1B2E; border-radius:999px; padding:8px 16px; font-size:0.875rem; font-weight:500; cursor:pointer; border:1px solid rgba(0,0,0,0.12); transition:all 0.18s; }
+.btn-ghost:hover { background:rgba(0,0,0,0.04); }
+.nav-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; cursor:pointer; transition:all 0.15s; font-size:0.875rem; color:#7B7A9A; font-weight:500; margin-bottom:2px; }
+.nav-item:hover { background:rgba(0,74,173,0.06); color:#1C1B2E; }
+.nav-item.active { background:rgba(0,74,173,0.1); color:#004aad; border:1px solid rgba(0,74,173,0.18); font-weight:600; }
+.table-row { border-bottom:1px solid rgba(0,0,0,0.05); transition:background 0.12s; cursor:pointer; }
+.table-row:hover { background:rgba(0,74,173,0.03); }
+input, select, textarea { background:#F4F3EB; border:1px solid rgba(0,0,0,0.12); border-radius:10px; color:#1C1B2E; padding:8px 14px; font-family:inherit; font-size:0.875rem; outline:none; transition:border-color 0.18s; }
+input:focus, select:focus, textarea:focus { border-color:#004aad; background:#fff; }
+input::placeholder, textarea::placeholder { color:#7B7A9A; }
+select option { background:#fff; color:#1C1B2E; }
+.cal-slot { border-radius:8px; font-size:0.7rem; font-weight:600; padding:3px 6px; cursor:pointer; transition:transform 0.15s; margin-bottom:3px; }
+.cal-slot:hover { transform:scale(1.02); }
+.modal-bg  { position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:1000; display:flex; align-items:center; justify-content:center; padding:1rem; }
+.modal-box { background:#fff; border:1px solid rgba(0,0,0,0.1); border-radius:1.5rem; max-height:90vh; overflow-y:auto; }
+.tag { display:inline-flex; align-items:center; background:rgba(0,74,173,0.08); border:1px solid rgba(0,74,173,0.18); color:#004aad; border-radius:6px; padding:2px 8px; font-size:0.72rem; font-weight:500; }
+.spin { animation:spin 1s linear infinite; display:inline-block; }
+@keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<!-- ═══════════════════ PANTALLA DE ACCESO ═══════════════════════════════ -->
+<div id="lock-screen" style="position:fixed;inset:0;background:#F4F3EB;z-index:10000;display:flex;align-items:center;justify-content:center;padding:1rem;">
+  <div style="background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:1.5rem;padding:44px 40px;width:100%;max-width:360px;text-align:center;box-shadow:0 8px 48px rgba(0,0,0,0.07);">
+    <img src="ChatGPT Image 30 abr 2026, 11_56_57.png" alt="DeMarfil" style="width:60px;height:60px;object-fit:contain;margin:0 auto 14px;display:block;" onerror="this.style.display='none'"/>
+    <div style="font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:700;color:#1C1B2E;margin-bottom:4px;">DeMarfil</div>
+    <div style="font-size:0.68rem;letter-spacing:0.13em;text-transform:uppercase;color:#7B7A9A;margin-bottom:32px;">Academia de Música · Acceso Privado</div>
+    <input id="lock-input" type="password" placeholder="Código de acceso"
+      style="width:100%;padding:13px 16px;border:1.5px solid rgba(0,0,0,0.12);border-radius:12px;font-size:1rem;text-align:center;letter-spacing:0.22em;background:#F4F3EB;color:#1C1B2E;outline:none;font-family:inherit;box-sizing:border-box;margin-bottom:10px;transition:border-color 0.18s,background 0.18s;"
+      onkeydown="if(event.key==='Enter')dmUnlock()"
+      onfocus="this.style.borderColor='#004aad';this.style.background='#fff'"
+      onblur="this.style.borderColor='rgba(0,0,0,0.12)';this.style.background='#F4F3EB'"
+    />
+    <div id="lock-err" style="display:none;color:#b91c1c;font-size:0.8rem;margin-bottom:10px;font-weight:500;">Código incorrecto. Inténtalo de nuevo.</div>
+    <button onclick="dmUnlock()"
+      style="width:100%;background:#004aad;color:#fff;border:none;border-radius:999px;padding:13px;font-size:0.92rem;font-weight:600;cursor:pointer;font-family:inherit;letter-spacing:0.02em;transition:background 0.18s;"
+      onmouseover="this.style.background='#1a6bde'" onmouseout="this.style.background='#004aad'">
+      Entrar al CRM
+    </button>
+    <p style="font-size:0.67rem;color:#C0BEDA;margin-top:22px;letter-spacing:0.04em;">Solo personal autorizado · DeMarfil 2026</p>
+  </div>
+</div>
+
+<script>
+  /* ── CÓDIGO DE ACCESO ── cámbialo por el que quieras ──────────────────────── */
+  var DM_CODE = 'DeMarfil2026';
+  /* ─────────────────────────────────────────────────────────────────────────── */
+  var DM_KEY  = 'dm_auth_session';
+  function dmUnlock() {
+    var val = document.getElementById('lock-input').value;
+    if (val === DM_CODE) {
+      sessionStorage.setItem(DM_KEY, '1');
+      var ls = document.getElementById('lock-screen');
+      ls.style.transition = 'opacity 0.3s';
+      ls.style.opacity = '0';
+      setTimeout(function(){ ls.style.display = 'none'; }, 320);
+    } else {
+      var err = document.getElementById('lock-err');
+      var inp = document.getElementById('lock-input');
+      err.style.display = 'block';
+      inp.value = '';
+      inp.style.borderColor = '#b91c1c';
+      inp.focus();
+      setTimeout(function(){
+        err.style.display = 'none';
+        inp.style.borderColor = 'rgba(0,0,0,0.12)';
+      }, 2500);
+    }
+  }
+  if (sessionStorage.getItem(DM_KEY) === '1') {
+    document.getElementById('lock-screen').style.display = 'none';
+  }
+  window.addEventListener('load', function(){
+    var ls = document.getElementById('lock-screen');
+    if (ls && ls.style.display !== 'none') {
+      document.getElementById('lock-input').focus();
+    }
+  });
+</script>
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+
+<div id="root"></div>
+<div id="err-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:14px 16px;font:12px/1.6 monospace;white-space:pre-wrap;max-height:55vh;overflow-y:auto;border-bottom:3px solid #7f1d1d"></div>
+<script>
+(function(){
+  function showErr(msg){
+    var b=document.getElementById('err-banner');
+    if(!b)return;
+    b.style.display='block';
+    b.textContent+=(b.textContent?'\n':'')+msg;
+  }
+  window.onerror=function(msg,src,line,col,err){
+    showErr('JS ERROR: '+msg+(src?'\n  at '+src+':'+line+':'+col:'')+((err&&err.stack)?'\n'+err.stack:''));
+    return false;
+  };
+  window.addEventListener('unhandledrejection',function(e){
+    showErr('PROMISE: '+(e.reason&&e.reason.stack?e.reason.stack:e.reason));
+  });
+  var _ce=console.error.bind(console);
+  console.error=function(){_ce.apply(console,arguments);showErr('CONSOLE.ERROR: '+Array.prototype.join.call(arguments,' '));};
+  document.addEventListener('DOMContentLoaded',function(){
+    setTimeout(function(){
+      if(!document.getElementById('root').firstChild){
+        showErr('Pagina en blanco: React no renderizo. Revisa los errores de arriba o abre DevTools → Console.');
+      }
+    },3000);
+  });
+})();
+</script>
+<script type="text/babel">
+const { useState, useMemo, useCallback, useEffect, useRef } = React;
+
+// ─── CATÁLOGO FIJO ────────────────────────────────────────────────────────────
+
+const SEDES = [
+  { id:1, nombre:'Sevilla Este', color:'#004aad', address:'C/ Escritor Luis Cernuda, 4', aulas:['Aula 1','Aula 2','Aula 3'] },
+  { id:2, nombre:'Nervión',      color:'#1a6bde', address:'Av. Luis Montoto, 78',        aulas:['Aula A','Aula B','Aula C'] },
+];
+const PROFESORES = [
+  { id:1, nombre:'Ana García',      especialidad:'Piano',    sedeId:1, avatar:'AG', bio:'Conservatorio de Sevilla, 12 años docencia' },
+  { id:2, nombre:'Carlos Ruiz',     especialidad:'Guitarra', sedeId:1, avatar:'CR', bio:'Berklee Online, jazz y clásico' },
+  { id:3, nombre:'María López',     especialidad:'Canto',    sedeId:2, avatar:'ML', bio:'Lírica y contemporánea, 8 años docencia' },
+  { id:4, nombre:'Pablo Martín',    especialidad:'Violín',   sedeId:2, avatar:'PM', bio:'Orquesta Sinfónica de Sevilla' },
+  { id:5, nombre:'Laura Sánchez',   especialidad:'Batería',  sedeId:1, avatar:'LS', bio:'Músico de sesión profesional' },
+  { id:6, nombre:'Diego Fernández', especialidad:'Saxofón',  sedeId:2, avatar:'DF', bio:'Jazz y fusión, 6 años docencia' },
+];
+const DEMO_ALUMNOS = [
+  { id:1,  nombre:'Lucía Torres',     edad:14, tutor:'Elena Torres',   telefono:'611 234 567', email:'elena.torres@email.com',   instrumento:'Piano',    nivel:'Intermedio', profesorId:1, sedeId:1, aula:'Aula 1', horario:'L/X 17:00',   dia:'Lunes',   hora:'17:00', tipo:'Individual', estado:'Activo',    alta:'2024-09-10', cuota:'60', pago:'Pagado',    codigoPostal:'41010', obs:'Gran progreso en lectura de partitura.' },
+  { id:2,  nombre:'Marcos Delgado',   edad:10, tutor:'Pedro Delgado',  telefono:'622 345 678', email:'pedro.delgado@email.com',  instrumento:'Guitarra', nivel:'Iniciación', profesorId:2, sedeId:1, aula:'Aula 2', horario:'M/J 17:30',   dia:'Martes',  hora:'17:30', tipo:'Grupo',      estado:'Activo',    alta:'2025-01-15', cuota:'50', pago:'Pagado',    codigoPostal:'41018', obs:'Entusiasmo y buen trabajo en grupo.' },
+  { id:3,  nombre:'Sofía Ramírez',    edad:28, tutor:null,             telefono:'633 456 789', email:'sofia.ramirez@gmail.com',  instrumento:'Canto',    nivel:'Intermedio', profesorId:3, sedeId:2, aula:'Aula A', horario:'L/V 19:00',   dia:'Lunes',   hora:'19:00', tipo:'Individual', estado:'Activo',    alta:'2023-10-01', cuota:'60', pago:'Pendiente', codigoPostal:'41005', obs:'Técnica de respiración y proyección escénica.' },
+  { id:4,  nombre:'Diego Moreno',     edad:16, tutor:'Carmen Moreno',  telefono:'644 567 890', email:'carmen.moreno@email.com',  instrumento:'Violín',   nivel:'Avanzado',   profesorId:4, sedeId:2, aula:'Aula B', horario:'M/J/V 16:00', dia:'Martes',  hora:'16:00', tipo:'Individual', estado:'Activo',    alta:'2022-09-05', cuota:'70', pago:'Pagado',    codigoPostal:'41007', obs:'Preparando audición de junio.' },
+  { id:5,  nombre:'Valentina Cruz',   edad:7,  tutor:'Rosa Cruz',      telefono:'655 678 901', email:'rosa.cruz@email.com',      instrumento:'Piano',    nivel:'Iniciación', profesorId:1, sedeId:1, aula:'Aula 1', horario:'S 10:00',     dia:'Sábado',  hora:'10:00', tipo:'Grupo',      estado:'Activo',    alta:'2025-02-01', cuota:'50', pago:'Pagado',    codigoPostal:'41013', obs:'Primera toma de contacto. Buena coordinación.' },
+  { id:6,  nombre:'Álvaro Jiménez',   edad:32, tutor:null,             telefono:'666 789 012', email:'alvaro.jimenez@gmail.com', instrumento:'Guitarra', nivel:'Iniciación', profesorId:2, sedeId:1, aula:'Aula 2', horario:'X 20:00',     dia:'Miércoles',hora:'20:00', tipo:'Individual', estado:'Prueba',    alta:'2025-04-22', cuota:'',   pago:'',          codigoPostal:'41001', obs:'Clase de prueba. Interesado en rock y flamenco.' },
+  { id:7,  nombre:'Carmen Vega',      edad:12, tutor:'Luis Vega',      telefono:'677 890 123', email:'luis.vega@email.com',      instrumento:'Batería',  nivel:'Iniciación', profesorId:5, sedeId:1, aula:'Aula 3', horario:'M/J 18:00',   dia:'Martes',  hora:'18:00', tipo:'Grupo',      estado:'Activo',    alta:'2025-01-20', cuota:'50', pago:'Pendiente', codigoPostal:'41015', obs:'Ritmo natural destacado.' },
+  { id:8,  nombre:'Javier Rueda',     edad:22, tutor:null,             telefono:'688 901 234', email:'javier.rueda@gmail.com',   instrumento:'Saxofón',  nivel:'Intermedio', profesorId:6, sedeId:2, aula:'Aula C', horario:'L/X 20:30',   dia:'Lunes',   hora:'20:30', tipo:'Individual', estado:'Activo',    alta:'2024-03-15', cuota:'60', pago:'Pagado',    codigoPostal:'41003', obs:'Transición de clásico a jazz en curso.' },
+  { id:9,  nombre:'Isabella Pérez',   edad:9,  tutor:'Ana Pérez',      telefono:'699 012 345', email:'ana.perez@email.com',      instrumento:'Violín',   nivel:'Iniciación', profesorId:4, sedeId:2, aula:'Aula B', horario:'S 11:00',     dia:'Sábado',  hora:'11:00', tipo:'Grupo',      estado:'Activo',    alta:'2025-01-10', cuota:'50', pago:'Pagado',    codigoPostal:'41007', obs:'Postura mejorada. Buen oído musical.' },
+  { id:10, nombre:'Tomás Núñez',      edad:45, tutor:null,             telefono:'610 123 456', email:'tomas.nunez@gmail.com',    instrumento:'Piano',    nivel:'Iniciación', profesorId:1, sedeId:1, aula:'Aula 1', horario:'S 11:30',     dia:'Sábado',  hora:'11:30', tipo:'Individual', estado:'Activo',    alta:'2024-11-01', cuota:'60', pago:'Vencido',   codigoPostal:'41002', obs:'Adulto retomando estudios. Motivación alta.' },
+  { id:11, nombre:'Paula Medina',     edad:15, tutor:'Jorge Medina',   telefono:'621 234 567', email:'jorge.medina@email.com',   instrumento:'Canto',    nivel:'Iniciación', profesorId:3, sedeId:2, aula:'Aula A', horario:'M/V 17:00',   dia:'Martes',  hora:'17:00', tipo:'Grupo',      estado:'Activo',    alta:'2025-03-01', cuota:'50', pago:'Pagado',    codigoPostal:'41009', obs:'Trabaja afinación y solfeo básico.' },
+  { id:12, nombre:'Rodrigo Blanco',   edad:18, tutor:null,             telefono:'632 345 678', email:'rodrigo.blanco@gmail.com', instrumento:'Batería',  nivel:'Intermedio', profesorId:5, sedeId:1, aula:'Aula 3', horario:'X/V 19:00',   dia:'Miércoles',hora:'19:00', tipo:'Individual', estado:'Baja',      alta:'2023-09-01', cuota:'',   pago:'',          codigoPostal:'41011', obs:'Baja por traslado.' },
+  { id:13, nombre:'Elena Castillo',   edad:11, tutor:'Marta Castillo', telefono:'643 456 789', email:'marta.castillo@email.com', instrumento:'Guitarra', nivel:'Iniciación', profesorId:2, sedeId:1, aula:'Aula 2', horario:'M/J 17:30',   dia:'Martes',  hora:'17:30', tipo:'Grupo',      estado:'Activo',    alta:'2025-01-15', cuota:'50', pago:'Pagado',    codigoPostal:'41016', obs:'Acordes básicos progresando bien.' },
+  { id:14, nombre:'Nadia Ferrer',     edad:26, tutor:null,             telefono:'654 567 890', email:'nadia.ferrer@gmail.com',   instrumento:'Saxofón',  nivel:'Avanzado',   profesorId:6, sedeId:2, aula:'Aula C', horario:'J 21:00',     dia:'Jueves',  hora:'21:00', tipo:'Individual', estado:'Activo',    alta:'2022-02-10', cuota:'70', pago:'Pagado',    codigoPostal:'41004', obs:'Nivel profesional. Toca en banda de jazz.' },
+  { id:15, nombre:'Andrés León',      edad:13, tutor:'Victoria León',  telefono:'665 678 901', email:'victoria.leon@email.com',  instrumento:'Piano',    nivel:'Intermedio', profesorId:1, sedeId:2, aula:'Aula A', horario:'L/X 16:30',   dia:'Lunes',   hora:'16:30', tipo:'Individual', estado:'Pendiente',   alta:'2025-04-28', cuota:'60', pago:'',          codigoPostal:'41008', obs:'Matriculación pendiente de confirmación.' },
+  { id:16, nombre:'Mónica Herrera',   edad:35, tutor:null,             telefono:'671 222 333', email:'monica.herrera@gmail.com',  instrumento:'Guitarra', nivel:'Intermedio', profesorId:2, sedeId:1, aula:'Aula 2', horario:'M/J 18:30',   dia:'Martes',  hora:'18:30', tipo:'Individual', estado:'Vacaciones',  alta:'2024-06-01', cuota:'60', pago:'Pagado',    codigoPostal:'41012', obs:'De vacaciones hasta septiembre. Reserva de plaza.' },
+  { id:17, nombre:'Rafael Guzmán',    edad:19, tutor:null,             telefono:'682 444 555', email:'rafael.guzman@gmail.com',   instrumento:'Batería',  nivel:'Iniciación', profesorId:5, sedeId:1, aula:'Aula 3', horario:'X 17:00',     dia:'Miércoles',hora:'17:00', tipo:'Individual', estado:'Inactivo',    alta:'2024-02-10', cuota:'50', pago:'',          codigoPostal:'41019', obs:'Inactivo por estudios. Posible reincorporación en octubre.' },
+  { id:18, nombre:'Clara Ríos',       edad:10, tutor:'Pedro Ríos',     telefono:'693 666 777', email:'pedro.rios@email.com',      instrumento:'Violín',   nivel:'Iniciación', profesorId:4, sedeId:2, aula:'Aula B', horario:'',            dia:'',        hora:'',      tipo:'Individual', estado:'Interesado',  alta:'',           cuota:'',   pago:'',          codigoPostal:'41005', obs:'Interesada en violín. Pendiente de clase de prueba.' },
+];
+
+const HISTORIAL_DEMO = {
+  1:[{fecha:'2025-04-15',tipo:'Observación',texto:'Supera escalas en Sol Mayor. Lista para pieza nueva.',profesor:'Ana García'},{fecha:'2025-03-10',tipo:'Cambio nivel',texto:'Ascenso de Básico a Intermedio.',profesor:'Ana García'}],
+  4:[{fecha:'2025-04-20',tipo:'Observación',texto:'Preparando Concierto en Mi menor de Mendelssohn.',profesor:'Pablo Martín'},{fecha:'2025-03-05',tipo:'Incidencia',texto:'Lesión leve hombro derecho. Adaptación 2 semanas.',profesor:'Pablo Martín'}],
+};
+
+// ─── CONSTANTES UI ────────────────────────────────────────────────────────────
+
+const STATUS_CFG = {
+  'Activo':      {color:'#15803d',bg:'rgba(21,128,61,0.1)',   border:'rgba(21,128,61,0.25)'},
+  'Prueba':      {color:'#92400e',bg:'rgba(251,191,36,0.15)', border:'rgba(251,191,36,0.4)'},
+  'Pendiente':   {color:'#c2410c',bg:'rgba(249,115,22,0.1)',  border:'rgba(249,115,22,0.3)'},
+  'Baja':        {color:'#b91c1c',bg:'rgba(239,68,68,0.1)',   border:'rgba(239,68,68,0.25)'},
+  'Vacaciones':  {color:'#0369a1',bg:'rgba(3,105,161,0.08)',  border:'rgba(3,105,161,0.22)'},
+  'Inactivo':    {color:'#64748b',bg:'rgba(100,116,139,0.1)', border:'rgba(100,116,139,0.25)'},
+  'Interesado':  {color:'#7c3aed',bg:'rgba(124,58,237,0.08)', border:'rgba(124,58,237,0.22)'},
+  'No inscrito': {color:'#9ca3af',bg:'rgba(156,163,175,0.1)', border:'rgba(156,163,175,0.2)'},
+};
+const PAGO_CFG = {
+  'Pagado':      {color:'#15803d',bg:'rgba(21,128,61,0.1)',  border:'rgba(21,128,61,0.25)'},
+  'Pendiente':   {color:'#c2410c',bg:'rgba(249,115,22,0.1)', border:'rgba(249,115,22,0.3)'},
+  'Vencido':     {color:'#b91c1c',bg:'rgba(239,68,68,0.1)',  border:'rgba(239,68,68,0.25)'},
+  'Domiciliado': {color:'#1e40af',bg:'rgba(30,64,175,0.1)',  border:'rgba(30,64,175,0.25)'},
+};
+const INST_COLOR = {
+  Piano:'#004aad',Guitarra:'#6d28d9',Canto:'#be185d',
+  Violín:'#92400e',Batería:'#065f46',Saxofón:'#0e7490',
+};
+const DIAS  = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const HORAS = ['09:00','10:00','11:00','12:00','13:00','15:00','16:00','16:30','17:00','17:30','18:00','19:00','20:00','20:30','21:00'];
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+
+const getInitials = n => n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+function mapEstado(raw) {
+  const s = (raw||'').toString().toLowerCase().trim();
+  if (!s || s === 'no' || s === '-' || s === 'n/a' || s === 'false' || s === '0') return 'No inscrito';
+  if (s.indexOf('vacac') >= 0) return 'Vacaciones';
+  if (s.indexOf('inactiv') >= 0 || s.indexOf('pausa') >= 0) return 'Inactivo';
+  if (s.indexOf('interesa') >= 0 || s.indexOf('lead') >= 0 || s.indexOf('contacto') >= 0) return 'Interesado';
+  if (s.indexOf('baja') >= 0) return 'Baja';
+  if (s.indexOf('prueba') >= 0 || s.indexOf('trial') >= 0) return 'Prueba';
+  if (s.indexOf('pend') >= 0 || s.indexOf('espera') >= 0) return 'Pendiente';
+  if (s.indexOf('activ') >= 0 || s === 'si' || s === 'yes' || s === '1') return 'Activo';
+  return 'Activo';
+}
+
+function parseDias(str) {
+  if (!str || str.toString().trim() === '') return [];
+  const raw = str.toString().toLowerCase().trim();
+  // Normalize diacritics so matching is accent-insensitive
+  const s = raw.split('\xE1').join('a').split('\xE9').join('e').split('\xED').join('i').split('\xF3').join('o').split('\xFA').join('u').split('\xF1').join('n');
+  const dias = [];
+  if (s.indexOf('lunes') >= 0) dias.push('Lunes');
+  if (s.indexOf('martes') >= 0) dias.push('Martes');
+  if (s.indexOf('miercoles') >= 0) dias.push('Miércoles');
+  if (s.indexOf('jueves') >= 0) dias.push('Jueves');
+  if (s.indexOf('viernes') >= 0) dias.push('Viernes');
+  if (s.indexOf('sabado') >= 0) dias.push('Sábado');
+  if (dias.length > 0) return dias;
+  // Fallback: tokenize by non-alpha and check abbreviations
+  const ABBREV = {'l':'Lunes','lu':'Lunes','m':'Martes','ma':'Martes','x':'Miercoles','mi':'Miercoles','j':'Jueves','ju':'Jueves','v':'Viernes','vi':'Viernes','s':'Sabado','sa':'Sabado'};
+  const CANONICAL = {'Lunes':'Lunes','Martes':'Martes','Miercoles':'Miércoles','Jueves':'Jueves','Viernes':'Viernes','Sabado':'Sábado'};
+  s.split(/[^a-z]+/).forEach(function(t) {
+    const key = ABBREV[t];
+    const nombre = key ? CANONICAL[key] : null;
+    if (nombre && dias.indexOf(nombre) < 0) dias.push(nombre);
+  });
+  return dias;
+}
+
+function parseHora(str) {
+  if (!str || str.toString().trim() === '') return '';
+  const s = str.toString().trim();
+  const hhmm = s.match(/^(\d{1,2}):(\d{2})/);
+  if (hhmm) return `${hhmm[1].padStart(2,'0')}:${hhmm[2]}`;
+  const h12 = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i);
+  if (h12) {
+    let h = parseInt(h12[1]);
+    const min = h12[2] || '00';
+    if (h12[3].toLowerCase() === 'pm' && h !== 12) h += 12;
+    if (h12[3].toLowerCase() === 'am' && h === 12) h = 0;
+    return `${h.toString().padStart(2,'0')}:${min}`;
+  }
+  const justH = s.match(/^(\d{1,2})h?$/);
+  if (justH) return `${justH[1].padStart(2,'0')}:00`;
+  return s;
+}
+
+// Mapea una fila del Google Sheet al formato interno del CRM
+function mapSheetRow(row, idx) {
+  const sedeRaw  = (row['Sede']||'').toLowerCase();
+  const sedeId   = sedeRaw.includes('nervi') ? 2 : 1;
+  const sede     = SEDES.find(s=>s.id===sedeId);
+
+  const profName = (row['Profesor']||'').trim();
+  const prof     = PROFESORES.find(p =>
+    profName && p.nombre.toLowerCase().split(' ').some(part => profName.toLowerCase().includes(part))
+  );
+
+  const grupoVal = (row['Grupo']||'').trim();
+  const esGrupo  = grupoVal !== '' && !['no','individual','-','—'].includes(grupoVal.toLowerCase());
+  const tipo     = esGrupo ? 'Grupo' : 'Individual';
+
+  const estado = mapEstado(row['Estado']);
+
+  const diasArr = parseDias(row['Día']);
+  const horaStr = parseHora(row['Hora']);
+
+  return {
+    id:             idx + 1,
+    nombre:         row['Nombre']          || `Alumno ${idx+1}`,
+    estado,
+    edad:           parseInt(row['Edad'])  || 0,
+    tutor:          row['Tutor']           || null,
+    telefono:       row['Teléfono']        || '',
+    email:          row['Correo']          || '',
+    instrumento:    row['Instrumento']     || 'Piano',
+    sedeId,
+    nivel:          row['Nivel']           || 'Iniciación',
+    profesorId:     prof ? prof.id : null,
+    profesorNombre: row['Profesor']        || '',
+    dias:           diasArr,
+    dia:            diasArr[0]             || '',
+    hora:           horaStr,
+    horario:        [diasArr.join('/'), horaStr].filter(Boolean).join(' '),
+    tipo,
+    grupoNombre:    esGrupo ? grupoVal : '',
+    alta:           row['Alta']            || '',
+    cuota:          row['Cuota']           || '',
+    pago:           row['Pago']            || '',
+    codigoPostal:   row['Código Postal']   || '',
+    obs:            row['Observaciones']   || '',
+    aula:           sede?.aulas[0]         || '',
+  };
+}
+
+// ─── COMPONENTES PEQUEÑOS ─────────────────────────────────────────────────────
+
+function StatusBadge({ status }) {
+  const c = STATUS_CFG[status] || STATUS_CFG['Activo'];
+  return <span className="badge" style={{background:c.bg,color:c.color,border:`1px solid ${c.border}`}}>
+    <span style={{width:5,height:5,borderRadius:'50%',background:c.color,display:'inline-block',marginRight:5}}/>
+    {status}
+  </span>;
+}
+function PagoBadge({ pago }) {
+  if (!pago) return null;
+  const c = PAGO_CFG[pago] || {color:'#7B7A9A',bg:'rgba(0,0,0,0.05)',border:'rgba(0,0,0,0.12)'};
+  return <span className="badge" style={{background:c.bg,color:c.color,border:`1px solid ${c.border}`}}>{pago}</span>;
+}
+function InstBadge({ inst }) {
+  const c = INST_COLOR[inst]||'#004aad';
+  return <span className="badge" style={{background:`${c}14`,color:c,border:`1px solid ${c}35`}}>{inst}</span>;
+}
+function Avatar({ initials, size=36, color='#004aad' }) {
+  return <div style={{width:size,height:size,borderRadius:'50%',background:`${color}18`,border:`1.5px solid ${color}50`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:size*0.35,fontWeight:700,color,flexShrink:0}}>{initials}</div>;
+}
+
+function Icon({ name, size=16, style={} }) {
+  const p = { width:size, height:size, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeWidth:'2' };
+  const icons = {
+    dashboard:  <svg {...p}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>,
+    students:   <svg {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+    calendar:   <svg {...p}><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+    teachers:   <svg {...p}><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>,
+    location:   <svg {...p}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>,
+    message:    <svg {...p}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
+    bell:       <svg {...p}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>,
+    plus:       <svg {...p}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    arrow_left: <svg {...p}><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>,
+    music:      <svg {...p}><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>,
+    user:       <svg {...p}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+    phone:      <svg {...p}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.6 16z"/></svg>,
+    mail:       <svg {...p}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
+    check:      <svg {...p}><polyline points="20 6 9 17 4 12"/></svg>,
+    x:          <svg {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    search:     <svg {...p}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+    edit:       <svg {...p}><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+    upload:     <svg {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>,
+    refresh:    <svg {...p}><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>,
+    settings:   <svg {...p}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+    link:       <svg {...p}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>,
+    euro:       <svg {...p}><path d="M4 10h12"/><path d="M4 14h12"/><path d="M19.5 6.5a9 9 0 0 0-15 6.5 9 9 0 0 0 15 6.5"/></svg>,
+    whatsapp:   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={style}><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>,
+  };
+  return <span style={style}>{icons[name]||null}</span>;
+}
+
+// ─── MODAL CONECTAR GOOGLE SHEETS ─────────────────────────────────────────────
+
+function ConnectModal({ currentUrl, onSave, onDisconnect, onClose, loading, error }) {
+  const [url, setUrl] = useState(currentUrl || '');
+  const isConnected   = !!currentUrl;
+
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal-box" style={{width:'100%',maxWidth:560,padding:28}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:20}}>
+          <div>
+            <h2 style={{fontFamily:'Playfair Display',fontSize:'1.2rem',fontWeight:700,color:'#1C1B2E'}}>Conectar Google Sheets</h2>
+            <p style={{color:'#7B7A9A',fontSize:'0.8rem',marginTop:4}}>Sincronización en tiempo real con tu hoja de cálculo</p>
+          </div>
+          <button onClick={onClose} className="btn-ghost" style={{padding:'6px 10px'}}><Icon name="x" size={16}/></button>
+        </div>
+
+        {/* Pasos */}
+        <div style={{background:'rgba(0,74,173,0.05)',border:'1px solid rgba(0,74,173,0.15)',borderRadius:12,padding:'14px 16px',marginBottom:20}}>
+          <p style={{fontSize:'0.78rem',fontWeight:700,color:'#004aad',marginBottom:8}}>Cómo obtener la URL (solo la primera vez)</p>
+          <ol style={{margin:0,paddingLeft:18,display:'flex',flexDirection:'column',gap:4}}>
+            {[
+              'Abre tu Google Sheet → Extensiones → Apps Script',
+              'Pega el código del archivo "apps-script-demarfil.gs" que está en tu carpeta',
+              'Implementar → Nueva implementación → Aplicación web',
+              'Ejecutar como: Yo · Acceso: Cualquiera → Implementar',
+              'Copia la URL que aparece y pégala aquí abajo',
+            ].map((s,i)=>(
+              <li key={i} style={{fontSize:'0.78rem',color:'#1C1B2E'}}>{s}</li>
+            ))}
+          </ol>
+        </div>
+
+        <div style={{marginBottom:16}}>
+          <label style={{fontSize:'0.72rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,display:'block',marginBottom:6}}>
+            URL de la Web App
+          </label>
+          <input
+            value={url}
+            onChange={e=>setUrl(e.target.value)}
+            placeholder="https://script.google.com/macros/s/..."
+            style={{width:'100%',fontFamily:'JetBrains Mono',fontSize:'0.75rem'}}
+          />
+        </div>
+
+        {error && (
+          <div style={{background:'rgba(185,28,28,0.08)',border:'1px solid rgba(185,28,28,0.2)',borderRadius:10,padding:'10px 14px',marginBottom:14}}>
+            <p style={{fontSize:'0.82rem',color:'#b91c1c',margin:0}}>
+              <strong>Error de conexión:</strong> {error}
+            </p>
+            <p style={{fontSize:'0.75rem',color:'#7B7A9A',margin:'4px 0 0'}}>
+              Comprueba que la URL es correcta y que el script está publicado como "Cualquiera".
+            </p>
+          </div>
+        )}
+
+        <div style={{display:'flex',gap:8,justifyContent:'flex-end',alignItems:'center'}}>
+          {isConnected && (
+            <button className="btn-ghost" onClick={onDisconnect} style={{color:'#b91c1c',borderColor:'rgba(185,28,28,0.2)',fontSize:'0.82rem'}}>
+              Desconectar
+            </button>
+          )}
+          <button className="btn-ghost" onClick={onClose}>Cancelar</button>
+          <button className="btn-primary" onClick={()=>onSave(url)} disabled={!url.trim()||loading} style={{display:'flex',alignItems:'center',gap:6}}>
+            {loading ? <span className="spin">↻</span> : <Icon name="link" size={14}/>}
+            {loading ? 'Conectando…' : 'Conectar'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── REMINDER MODAL ───────────────────────────────────────────────────────────
+
+function ReminderModal({ alumno, onClose }) {
+  const [tipo, setTipo]   = useState('clase');
+  const [canal, setCanal] = useState('whatsapp');
+  const [sent, setSent]   = useState(false);
+  const msgs = {
+    clase:        `Hola 👋 Te recordamos que mañana tienes clase en DeMarfil Academia de Música.`,
+    horario:      `Hola, ha habido un cambio en el horario de tu clase. Contáctanos para más info.`,
+    prueba:       `Hola 🎵 Te esperamos en tu clase de prueba en DeMarfil. ¡Prepárate!`,
+    pago:         `Hola, te recordamos que tienes una cuota pendiente en DeMarfil. Gracias.`,
+    recuperacion: `Hola, tienes una clase de recuperación pendiente. Contáctanos para coordinar.`,
+  };
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal-box" style={{width:'100%',maxWidth:500,padding:24}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:18}}>
+          <div>
+            <h3 style={{fontFamily:'Playfair Display',fontSize:'1.1rem',fontWeight:700,color:'#1C1B2E'}}>Enviar recordatorio</h3>
+            <p style={{color:'#7B7A9A',fontSize:'0.78rem',marginTop:3}}>Para: {alumno.nombre}</p>
+          </div>
+          <button onClick={onClose} className="btn-ghost" style={{padding:'6px 10px'}}><Icon name="x" size={16}/></button>
+        </div>
+        {sent ? (
+          <div style={{textAlign:'center',padding:'1.5rem 0'}}>
+            <div style={{width:48,height:48,borderRadius:'50%',background:'rgba(21,128,61,0.1)',border:'1.5px solid rgba(21,128,61,0.3)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 10px'}}>
+              <Icon name="check" size={20} style={{color:'#15803d'}}/>
+            </div>
+            <p style={{fontWeight:600,color:'#1C1B2E'}}>Mensaje enviado</p>
+          </div>
+        ) : (
+          <>
+            <div style={{marginBottom:14}}>
+              {[{id:'clase',l:'Recordatorio de clase'},{id:'horario',l:'Cambio de horario'},{id:'prueba',l:'Clase de prueba'},{id:'pago',l:'Pago pendiente'},{id:'recuperacion',l:'Recuperación'}].map(t=>(
+                <label key={t.id} style={{display:'flex',alignItems:'center',gap:10,padding:'8px 12px',borderRadius:10,cursor:'pointer',marginBottom:4,background:tipo===t.id?'rgba(0,74,173,0.07)':'rgba(0,0,0,0.02)',border:`1px solid ${tipo===t.id?'rgba(0,74,173,0.3)':'rgba(0,0,0,0.07)'}`,transition:'all 0.15s'}}>
+                  <input type="radio" name="tipo" checked={tipo===t.id} onChange={()=>setTipo(t.id)} style={{accentColor:'#004aad'}}/>
+                  <span style={{fontSize:'0.875rem',color:'#1C1B2E'}}>{t.l}</span>
+                </label>
+              ))}
+            </div>
+            <div style={{background:'#F4F3EB',borderRadius:10,padding:'10px 14px',fontSize:'0.82rem',color:'#7B7A9A',marginBottom:14,lineHeight:1.5}}>{msgs[tipo]}</div>
+            <div style={{display:'flex',gap:8,marginBottom:16}}>
+              {[{id:'whatsapp',l:'WhatsApp'},{id:'email',l:'Email'},{id:'sms',l:'SMS'}].map(c=>(
+                <button key={c.id} onClick={()=>setCanal(c.id)} style={{flex:1,padding:'8px',borderRadius:10,fontWeight:600,fontSize:'0.8rem',cursor:'pointer',background:canal===c.id?'#004aad':'rgba(0,0,0,0.04)',color:canal===c.id?'#fff':'#7B7A9A',border:`1px solid ${canal===c.id?'#004aad':'rgba(0,0,0,0.1)'}`,transition:'all 0.15s'}}>{c.l}</button>
+              ))}
+            </div>
+            <button className="btn-primary" style={{width:'100%'}} onClick={()=>{setSent(true);setTimeout(onClose,1500);}}>Enviar</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+
+function Sidebar({ view, setView, connected, lastSync, loading, onOpenConnect }) {
+  const nav = [
+    {id:'dashboard',   label:'Dashboard',    icon:'dashboard'},
+    {id:'alumnos',     label:'Alumnado',     icon:'students'},
+    {id:'calendario',  label:'Calendario',   icon:'calendar'},
+    {id:'profesores',  label:'Profesores',   icon:'teachers'},
+    {id:'sedes',       label:'Sedes',        icon:'location'},
+    {id:'comunicacion',label:'Comunicación', icon:'message'},
+  ];
+  const syncStr = lastSync ? lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}) : null;
+
+  return (
+    <div style={{width:220,background:'#fff',borderRight:'1px solid rgba(0,0,0,0.07)',display:'flex',flexDirection:'column',height:'100%',flexShrink:0}}>
+      <div style={{padding:'18px 16px 14px',borderBottom:'1px solid rgba(0,0,0,0.07)'}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <img src="ChatGPT Image 30 abr 2026, 11_56_57.png" alt="DeMarfil" style={{width:32,height:32,objectFit:'contain'}} onError={e=>e.target.style.display='none'}/>
+          <div>
+            <div style={{fontFamily:'Playfair Display',fontWeight:700,color:'#1C1B2E',fontSize:'1rem',lineHeight:1}}>DeMarfil</div>
+            <div style={{fontSize:'0.6rem',letterSpacing:'0.1em',textTransform:'uppercase',marginTop:3,color:'#7B7A9A'}}>Academia de Música</div>
+          </div>
+        </div>
+      </div>
+
+      <nav style={{flex:1,padding:'10px 8px',overflowY:'auto'}}>
+        {nav.map(n=>(
+          <div key={n.id} className={`nav-item ${(view===n.id||view==='alumno_detail'&&n.id==='alumnos')?'active':''}`} onClick={()=>setView(n.id)}>
+            <Icon name={n.icon} size={16} style={{color:'inherit'}}/>
+            <span>{n.label}</span>
+          </div>
+        ))}
+      </nav>
+
+      {/* Panel de conexión */}
+      <div style={{padding:'10px 12px 14px',borderTop:'1px solid rgba(0,0,0,0.07)'}}>
+        <div
+          onClick={onOpenConnect}
+          style={{borderRadius:12,padding:'10px 12px',cursor:'pointer',transition:'all 0.15s',
+            background: connected ? 'rgba(21,128,61,0.06)' : 'rgba(0,74,173,0.06)',
+            border: `1px solid ${connected ? 'rgba(21,128,61,0.18)' : 'rgba(0,74,173,0.18)'}`,
+          }}
+        >
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:4}}>
+            <div style={{display:'flex',alignItems:'center',gap:6}}>
+              {loading
+                ? <span className="spin" style={{fontSize:'0.8rem',color:'#004aad'}}>↻</span>
+                : <span style={{width:7,height:7,borderRadius:'50%',background:connected?'#15803d':'#7B7A9A',boxShadow:connected?'0 0 5px rgba(21,128,61,0.5)':'none',display:'inline-block'}}/>
+              }
+              <span style={{fontSize:'0.75rem',fontWeight:600,color:'#1C1B2E'}}>
+                {loading ? 'Sincronizando…' : connected ? 'Google Sheets' : 'Sin conectar'}
+              </span>
+            </div>
+            <Icon name="settings" size={12} style={{color:'#7B7A9A'}}/>
+          </div>
+          <div style={{fontFamily:'JetBrains Mono',fontSize:'0.65rem',color:'#7B7A9A'}}>
+            {connected && syncStr ? `Última sync: ${syncStr}` : connected ? 'Conectado' : 'Clic para configurar'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+
+function Dashboard({ alumnos, profesores, setView, setSelAlum, connected }) {
+  const activos  = alumnos.filter(a=>a.estado==='Activo');
+  const prueba   = alumnos.filter(a=>a.estado==='Prueba');
+  const vacaciones = alumnos.filter(a=>a.estado==='Vacaciones');
+  const pagosPend= alumnos.filter(a=>a.estado==='Activo'&&['Pendiente','Vencido'].includes(a.pago));
+  const instrStats = ['Piano','Guitarra','Canto','Violín','Batería','Saxofón']
+    .map(i=>({inst:i,count:activos.filter(a=>a.instrumento===i).length}))
+    .filter(x=>x.count>0).sort((a,b)=>b.count-a.count);
+
+  const stats = [
+    {label:'Alumnos activos',    value:activos.length,                icon:'students', color:'#004aad', detail:`+${prueba.length} prueba`},
+    {label:'Sevilla Este',       value:activos.filter(a=>a.sedeId===1).length, icon:'location', color:'#6d28d9', detail:`${SEDES[0].aulas.length} aulas`},
+    {label:'Nervión',            value:activos.filter(a=>a.sedeId===2).length, icon:'location', color:'#0e7490', detail:`${SEDES[1].aulas.length} aulas`},
+    {label:'Grupos activos',     value:activos.filter(a=>a.tipo==='Grupo').length, icon:'music', color:'#be185d', detail:'Máx. 3 alumnos'},
+    {label:'Profesores',         value:profesores.length,             icon:'teachers', color:'#15803d', detail:'2 sedes'},
+    {label:'Pagos pendientes',   value:pagosPend.length,              icon:'euro',     color:'#c2410c', detail:'Cuotas sin abonar'},
+  ];
+
+  const recent = [...alumnos].sort((a,b)=>new Date(b.alta||0)-new Date(a.alta||0)).slice(0,5);
+
+  return (
+    <div style={{padding:24,overflowY:'auto',height:'100%',display:'flex',flexDirection:'column',gap:20}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+        <div>
+          <h1 style={{fontFamily:'Playfair Display',fontSize:'1.75rem',fontWeight:700,color:'#1C1B2E',letterSpacing:'-0.02em'}}>Dashboard</h1>
+          <p style={{color:'#7B7A9A',fontSize:'0.875rem',marginTop:4}}>
+            {connected ? '● Datos en tiempo real desde Google Sheets' : '● Datos de demostración — configura la conexión'}
+          </p>
+        </div>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:14}}>
+        {stats.map((s,i)=>(
+          <div key={i} className="card" style={{padding:'18px 20px'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
+              <div style={{padding:8,borderRadius:10,background:`${s.color}12`}}><Icon name={s.icon} size={18} style={{color:s.color}}/></div>
+              <span style={{fontFamily:'JetBrains Mono',fontSize:'0.68rem',color:'#7B7A9A'}}>{s.detail}</span>
+            </div>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:'2rem',fontWeight:700,color:s.color}}>{s.value}</div>
+            <div style={{fontSize:'0.83rem',color:'#7B7A9A',marginTop:2}}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+        <div className="card" style={{padding:20}}>
+          <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.875rem',marginBottom:16,display:'flex',alignItems:'center',gap:6}}>
+            <Icon name="music" size={14} style={{color:'#7B7A9A'}}/> Por instrumento
+          </h3>
+          {instrStats.map(s=>(
+            <div key={s.inst} style={{marginBottom:10}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:3}}>
+                <span style={{fontSize:'0.82rem',color:'#1C1B2E'}}>{s.inst}</span>
+                <span style={{fontFamily:'JetBrains Mono',fontSize:'0.78rem',fontWeight:600,color:INST_COLOR[s.inst]}}>{s.count}</span>
+              </div>
+              <div style={{height:5,borderRadius:99,background:'rgba(0,0,0,0.07)'}}>
+                <div style={{height:'100%',borderRadius:99,background:INST_COLOR[s.inst],width:activos.length?`${(s.count/activos.length)*100}%`:'0%'}}/>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="card" style={{padding:20}}>
+          <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.875rem',marginBottom:16,display:'flex',alignItems:'center',gap:6}}>
+            <Icon name="students" size={14} style={{color:'#7B7A9A'}}/> Altas recientes
+          </h3>
+          {recent.map(a=>(
+            <div key={a.id} onClick={()=>{setSelAlum(a);setView('alumno_detail');}} style={{display:'flex',alignItems:'center',gap:10,padding:'5px 8px',borderRadius:10,cursor:'pointer',transition:'background 0.12s',marginBottom:4}} onMouseEnter={e=>e.currentTarget.style.background='rgba(0,74,173,0.04)'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+              <Avatar initials={getInitials(a.nombre)} size={30} color={INST_COLOR[a.instrumento]||'#004aad'}/>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:'0.82rem',fontWeight:500,color:'#1C1B2E',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{a.nombre}</div>
+                <div style={{fontSize:'0.72rem',color:'#7B7A9A'}}>{a.instrumento} · {a.alta}</div>
+              </div>
+              <StatusBadge status={a.estado}/>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {pagosPend.length > 0 && (
+        <div className="card" style={{padding:20}}>
+          <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.875rem',marginBottom:14,display:'flex',alignItems:'center',gap:6}}>
+            <Icon name="bell" size={14} style={{color:'#c2410c'}}/> <span style={{color:'#c2410c'}}>Pagos pendientes / vencidos</span>
+            <span style={{marginLeft:'auto',fontFamily:'JetBrains Mono',fontSize:'0.78rem',color:'#c2410c'}}>{pagosPend.length} alumnos</span>
+          </h3>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:8}}>
+            {pagosPend.map(a=>(
+              <div key={a.id} onClick={()=>{setSelAlum(a);setView('alumno_detail');}} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 12px',background:'rgba(194,65,12,0.04)',border:'1px solid rgba(194,65,12,0.15)',borderRadius:10,cursor:'pointer',transition:'all 0.15s'}} onMouseEnter={e=>e.currentTarget.style.background='rgba(194,65,12,0.07)'} onMouseLeave={e=>e.currentTarget.style.background='rgba(194,65,12,0.04)'}>
+                <Avatar initials={getInitials(a.nombre)} size={30} color='#c2410c'/>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontSize:'0.8rem',fontWeight:500,color:'#1C1B2E',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{a.nombre}</div>
+                  <div style={{fontSize:'0.7rem',color:'#7B7A9A'}}>{a.cuota?`${a.cuota}€/mes`:''}</div>
+                </div>
+                <PagoBadge pago={a.pago}/>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── ALUMNOS LIST ─────────────────────────────────────────────────────────────
+
+function AlumnosList({ alumnos, profesores, setSelAlum, setView, onRefresh, loading }) {
+  const [search,      setSearch]      = useState('');
+  const [filterSede,  setFilterSede]  = useState('');
+  const [filterInst,  setFilterInst]  = useState('');
+  const [filterEstado,setFilterEstado]= useState('');
+  const [filterTipo,  setFilterTipo]  = useState('');
+  const [filterPago,  setFilterPago]  = useState('');
+  const [reminder,    setReminder]    = useState(null);
+
+  const filtered = useMemo(()=>alumnos.filter(a=>{
+    const q=search.toLowerCase();
+    if (q && !a.nombre.toLowerCase().includes(q) && !a.instrumento.toLowerCase().includes(q)) return false;
+    if (filterSede   && a.sedeId!==parseInt(filterSede)) return false;
+    if (filterInst   && a.instrumento!==filterInst)      return false;
+    if (filterEstado && a.estado!==filterEstado)         return false;
+    if (filterTipo   && a.tipo!==filterTipo)             return false;
+    if (filterPago   && a.pago!==filterPago)             return false;
+    return true;
+  }),[alumnos,search,filterSede,filterInst,filterEstado,filterTipo,filterPago]);
+
+  return (
+    <div style={{display:'flex',flexDirection:'column',height:'100%',overflow:'hidden'}}>
+      {reminder && <ReminderModal alumno={reminder} onClose={()=>setReminder(null)}/>}
+
+      <div style={{padding:'22px 24px 14px',flexShrink:0}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:16}}>
+          <div>
+            <h1 style={{fontFamily:'Playfair Display',fontSize:'1.75rem',fontWeight:700,color:'#1C1B2E',letterSpacing:'-0.02em'}}>Alumnado</h1>
+            <p style={{color:'#7B7A9A',fontSize:'0.875rem',marginTop:4}}>{filtered.length} de {alumnos.length} alumnos</p>
+          </div>
+          <div style={{display:'flex',gap:8}}>
+            <button className="btn-ghost" onClick={onRefresh} disabled={loading} style={{display:'flex',alignItems:'center',gap:6,fontSize:'0.82rem'}}>
+              <Icon name="refresh" size={13} style={{...(loading?{animation:'spin 1s linear infinite'}:{})}}/>
+              {loading ? 'Sincronizando…' : 'Actualizar'}
+            </button>
+            <button className="btn-primary" style={{display:'flex',alignItems:'center',gap:6}}>
+              <Icon name="plus" size={14}/> Nuevo alumno
+            </button>
+          </div>
+        </div>
+
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <div style={{display:'flex',alignItems:'center',gap:8,flex:1,minWidth:180,background:'#fff',border:'1px solid rgba(0,0,0,0.12)',borderRadius:10,padding:'7px 14px'}}>
+            <Icon name="search" size={14} style={{color:'#7B7A9A'}}/>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar…" style={{background:'transparent',border:'none',outline:'none',color:'#1C1B2E',fontSize:'0.875rem',flex:1,padding:0}}/>
+          </div>
+          <select value={filterSede}   onChange={e=>setFilterSede(e.target.value)}>   <option value="">Todas las sedes</option>{SEDES.map(s=><option key={s.id} value={s.id}>{s.nombre}</option>)}</select>
+          <select value={filterInst}   onChange={e=>setFilterInst(e.target.value)}>   <option value="">Instrumento</option>{['Piano','Guitarra','Canto','Violín','Batería','Saxofón'].map(i=><option key={i}>{i}</option>)}</select>
+          <select value={filterEstado} onChange={e=>setFilterEstado(e.target.value)}> <option value="">Estado</option>{['Activo','Vacaciones','Inactivo','Interesado','Prueba','Pendiente','Baja','No inscrito'].map(e=><option key={e}>{e}</option>)}</select>
+          <select value={filterTipo}   onChange={e=>setFilterTipo(e.target.value)}>   <option value="">Tipo</option><option>Individual</option><option>Grupo</option></select>
+          <select value={filterPago}   onChange={e=>setFilterPago(e.target.value)}>   <option value="">Pago</option>{['Pagado','Pendiente','Vencido','Domiciliado'].map(p=><option key={p}>{p}</option>)}</select>
+        </div>
+      </div>
+
+      <div style={{flex:1,overflowY:'auto',padding:'0 24px 24px'}}>
+        <div className="card" style={{overflow:'hidden'}}>
+          <table style={{width:'100%',borderCollapse:'collapse'}}>
+            <thead>
+              <tr style={{borderBottom:'1px solid rgba(0,0,0,0.07)',background:'#FAFAF6'}}>
+                {['Alumno','Instrumento','Sede / Aula','Profesor','Día · Hora','Tipo','Estado','Pago',''].map((h,i)=>(
+                  <th key={i} style={{textAlign:'left',padding:'10px 14px',fontSize:'0.7rem',textTransform:'uppercase',letterSpacing:'0.06em',color:'#7B7A9A',fontWeight:600,whiteSpace:'nowrap'}}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(a=>{
+                const prof = profesores.find(p=>p.id===a.profesorId);
+                const profDisplay = prof?.nombre || a.profesorNombre || '—';
+                const sede = SEDES.find(s=>s.id===a.sedeId);
+                return (
+                  <tr key={a.id} className="table-row" onClick={()=>{setSelAlum(a);setView('alumno_detail');}}>
+                    <td style={{padding:'11px 14px'}}>
+                      <div style={{display:'flex',alignItems:'center',gap:10}}>
+                        <Avatar initials={getInitials(a.nombre)} size={32} color={INST_COLOR[a.instrumento]||'#004aad'}/>
+                        <div>
+                          <div style={{fontSize:'0.85rem',fontWeight:500,color:'#1C1B2E'}}>{a.nombre}</div>
+                          <div style={{fontSize:'0.72rem',color:'#7B7A9A'}}>{a.edad>0?`${a.edad} años`:''}{a.tutor?` · ${a.tutor}`:''}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td style={{padding:'11px 14px'}}><InstBadge inst={a.instrumento}/></td>
+                    <td style={{padding:'11px 14px'}}>
+                      <div style={{fontSize:'0.82rem',color:'#1C1B2E'}}>{sede?.nombre||'—'}</div>
+                      <div style={{fontSize:'0.72rem',color:'#7B7A9A'}}>{a.aula}</div>
+                    </td>
+                    <td style={{padding:'11px 14px',fontSize:'0.82rem',color:'#1C1B2E'}}>{profDisplay}</td>
+                    <td style={{padding:'11px 14px',fontFamily:'JetBrains Mono',fontSize:'0.75rem',color:'#7B7A9A',whiteSpace:'nowrap'}}>{a.dia&&a.hora?`${a.dia} ${a.hora}`:a.horario||'—'}</td>
+                    <td style={{padding:'11px 14px'}}>
+                      <span className="badge" style={{background:a.tipo==='Grupo'?'rgba(109,40,217,0.08)':'rgba(0,74,173,0.08)',color:a.tipo==='Grupo'?'#6d28d9':'#004aad',border:`1px solid ${a.tipo==='Grupo'?'rgba(109,40,217,0.22)':'rgba(0,74,173,0.22)'}`}}>{a.tipo}</span>
+                    </td>
+                    <td style={{padding:'11px 14px'}}><StatusBadge status={a.estado}/></td>
+                    <td style={{padding:'11px 14px'}}><PagoBadge pago={a.pago}/></td>
+                    <td style={{padding:'11px 14px'}} onClick={e=>e.stopPropagation()}>
+                      <button className="btn-ghost" style={{fontSize:'0.75rem',padding:'3px 10px',display:'flex',alignItems:'center',gap:4,whiteSpace:'nowrap'}} onClick={()=>setReminder(a)}>
+                        <Icon name="bell" size={11}/> Recordar
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {filtered.length===0 && (
+            <div style={{textAlign:'center',padding:'2.5rem',color:'#7B7A9A'}}>
+              <Icon name="search" size={32} style={{display:'block',margin:'0 auto 8px',opacity:0.3}}/>
+              <p style={{fontSize:'0.875rem'}}>No se encontraron alumnos con estos filtros</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── ALUMNO DETAIL ────────────────────────────────────────────────────────────
+
+function AlumnoDetail({ alumno, alumnos, profesores, onBack }) {
+  const [tab,       setTab]       = useState('info');
+  const [reminder,  setReminder]  = useState(false);
+  const prof    = profesores.find(p=>p.id===alumno.profesorId);
+  const profDisplay = prof?.nombre || alumno.profesorNombre || '—';
+  const sede    = SEDES.find(s=>s.id===alumno.sedeId);
+  const historial = HISTORIAL_DEMO[alumno.id]||[];
+  const tabs  = [{id:'info',l:'Información'},{id:'economico',l:'Económico'},{id:'horario',l:'Horario'},{id:'historial',l:'Historial'}];
+
+  const S = (label, value) => value ? (
+    <div>
+      <div style={{fontSize:'0.7rem',color:'#7B7A9A',textTransform:'uppercase',letterSpacing:'0.06em',marginBottom:3}}>{label}</div>
+      <div style={{fontSize:'0.875rem',color:'#1C1B2E'}}>{value}</div>
+    </div>
+  ) : null;
+
+  return (
+    <div style={{display:'flex',flexDirection:'column',height:'100%',overflow:'hidden'}}>
+      {reminder && <ReminderModal alumno={alumno} onClose={()=>setReminder(false)}/>}
+
+      <div style={{padding:'22px 24px 0',flexShrink:0}}>
+        <button onClick={onBack} style={{display:'flex',alignItems:'center',gap:6,fontSize:'0.83rem',color:'#7B7A9A',cursor:'pointer',background:'none',border:'none',padding:0,marginBottom:16}}>
+          <Icon name="arrow_left" size={14}/> Volver al alumnado
+        </button>
+        <div style={{display:'flex',alignItems:'flex-start',gap:16,marginBottom:16}}>
+          <Avatar initials={getInitials(alumno.nombre)} size={58} color={INST_COLOR[alumno.instrumento]||'#004aad'}/>
+          <div style={{flex:1}}>
+            <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:6}}>
+              <h1 style={{fontFamily:'Playfair Display',fontSize:'1.4rem',fontWeight:700,color:'#1C1B2E'}}>{alumno.nombre}</h1>
+              <StatusBadge status={alumno.estado}/>
+              <InstBadge inst={alumno.instrumento}/>
+              <span className="badge" style={{background:alumno.tipo==='Grupo'?'rgba(109,40,217,0.08)':'rgba(0,74,173,0.08)',color:alumno.tipo==='Grupo'?'#6d28d9':'#004aad',border:`1px solid ${alumno.tipo==='Grupo'?'rgba(109,40,217,0.22)':'rgba(0,74,173,0.22)'}`}}>{alumno.tipo}</span>
+              {alumno.pago && <PagoBadge pago={alumno.pago}/>}
+            </div>
+            <div style={{display:'flex',gap:12,fontSize:'0.78rem',color:'#7B7A9A',flexWrap:'wrap'}}>
+              {alumno.edad>0&&<span>{alumno.edad} años</span>}
+              {sede&&<><span>·</span><span>{sede.nombre}</span></>}
+              {alumno.alta&&<><span>·</span><span>Alta: {alumno.alta}</span></>}
+              {alumno.nivel&&<><span>·</span><span>Nivel: {alumno.nivel}</span></>}
+            </div>
+          </div>
+          <div style={{display:'flex',gap:8,flexShrink:0}}>
+            <button className="btn-ghost" style={{display:'flex',alignItems:'center',gap:5,fontSize:'0.82rem'}} onClick={()=>setReminder(true)}><Icon name="bell" size={13}/> Recordatorio</button>
+            <button className="btn-primary" style={{display:'flex',alignItems:'center',gap:5,fontSize:'0.82rem'}}><Icon name="edit" size={13}/> Editar</button>
+          </div>
+        </div>
+        <div style={{display:'flex',gap:2,borderBottom:'1px solid rgba(0,0,0,0.08)'}}>
+          {tabs.map(t=>(
+            <button key={t.id} onClick={()=>setTab(t.id)} style={{padding:'9px 16px',fontSize:'0.875rem',fontWeight:tab===t.id?600:500,color:tab===t.id?'#004aad':'#7B7A9A',background:'none',border:'none',borderBottom:`2px solid ${tab===t.id?'#004aad':'transparent'}`,marginBottom:-1,cursor:'pointer',transition:'all 0.15s'}}>
+              {t.l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{flex:1,overflowY:'auto',padding:24}}>
+        {tab==='info' && (
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+            <div className="card" style={{padding:20,display:'flex',flexDirection:'column',gap:14}}>
+              <h3 style={{fontSize:'0.72rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600}}>Contacto</h3>
+              <div style={{display:'flex',gap:10}}><Icon name="phone" size={13} style={{color:'#7B7A9A',marginTop:2}}/><div><div style={{fontSize:'0.7rem',color:'#7B7A9A'}}>Teléfono</div><div style={{fontFamily:'JetBrains Mono',fontSize:'0.85rem',color:'#1C1B2E'}}>{alumno.telefono||'—'}</div></div></div>
+              <div style={{display:'flex',gap:10}}><Icon name="mail"  size={13} style={{color:'#7B7A9A',marginTop:2}}/><div><div style={{fontSize:'0.7rem',color:'#7B7A9A'}}>Correo</div><div style={{fontSize:'0.85rem',color:'#1C1B2E'}}>{alumno.email||'—'}</div></div></div>
+              {alumno.tutor&&<div style={{display:'flex',gap:10}}><Icon name="user" size={13} style={{color:'#7B7A9A',marginTop:2}}/><div><div style={{fontSize:'0.7rem',color:'#7B7A9A'}}>Tutor legal</div><div style={{fontSize:'0.85rem',color:'#1C1B2E'}}>{alumno.tutor}</div></div></div>}
+              {alumno.codigoPostal&&<div style={{display:'flex',gap:10}}><Icon name="location" size={13} style={{color:'#7B7A9A',marginTop:2}}/><div><div style={{fontSize:'0.7rem',color:'#7B7A9A'}}>Código postal</div><div style={{fontFamily:'JetBrains Mono',fontSize:'0.85rem',color:'#1C1B2E'}}>{alumno.codigoPostal}</div></div></div>}
+            </div>
+            <div className="card" style={{padding:20,display:'flex',flexDirection:'column',gap:12}}>
+              <h3 style={{fontSize:'0.72rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600}}>Asignación académica</h3>
+              {S('Profesor', profDisplay)}
+              {S('Especialidad', prof?.especialidad)}
+              {S('Sede', sede?.nombre)}
+              {alumno.aula&&S('Aula', alumno.aula)}
+              {(alumno.dia||alumno.hora)&&S('Horario', [alumno.dia,alumno.hora].filter(Boolean).join(' '))}
+              {alumno.grupoNombre&&S('Grupo', alumno.grupoNombre)}
+            </div>
+            {alumno.obs&&(
+              <div className="card" style={{padding:20,gridColumn:'1/-1'}}>
+                <h3 style={{fontSize:'0.72rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:10}}>Observaciones pedagógicas</h3>
+                <p style={{fontSize:'0.875rem',color:'#1C1B2E',lineHeight:1.7}}>{alumno.obs}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab==='economico' && (
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+            <div className="card" style={{padding:20}}>
+              <h3 style={{fontSize:'0.72rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:16}}>Cuota mensual</h3>
+              {alumno.cuota ? (
+                <div>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:'2.5rem',fontWeight:700,color:'#004aad'}}>{alumno.cuota}€</div>
+                  <div style={{fontSize:'0.8rem',color:'#7B7A9A',marginTop:4}}>por mes</div>
+                </div>
+              ) : <p style={{color:'#7B7A9A',fontSize:'0.875rem'}}>Sin cuota registrada</p>}
+            </div>
+            <div className="card" style={{padding:20}}>
+              <h3 style={{fontSize:'0.72rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:16}}>Estado de pago</h3>
+              {alumno.pago ? (
+                <div>
+                  <PagoBadge pago={alumno.pago}/>
+                  {['Pendiente','Vencido'].includes(alumno.pago) && (
+                    <div style={{marginTop:12}}>
+                      <button className="btn-primary" style={{display:'flex',alignItems:'center',gap:6,fontSize:'0.82rem'}} onClick={()=>{}}>
+                        <Icon name="bell" size={13}/> Enviar aviso de pago
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : <p style={{color:'#7B7A9A',fontSize:'0.875rem'}}>Sin datos de pago</p>}
+            </div>
+          </div>
+        )}
+
+        {tab==='horario' && (
+          <div className="card" style={{padding:20}}>
+            <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.875rem',marginBottom:14}}>Horario asignado</h3>
+            {alumno.dia||alumno.hora ? (
+              <div style={{display:'flex',gap:16,padding:'14px 18px',background:'#F4F3EB',border:'1px solid rgba(0,0,0,0.07)',borderRadius:12,alignItems:'center'}}>
+                <div style={{textAlign:'center',minWidth:80}}>
+                  <div style={{fontSize:'0.72rem',color:'#7B7A9A',textTransform:'uppercase'}}>{alumno.dia||'—'}</div>
+                  <div style={{fontFamily:'JetBrains Mono',fontWeight:700,color:'#004aad',fontSize:'1.3rem'}}>{alumno.hora||'—'}</div>
+                </div>
+                <div>
+                  <div style={{fontSize:'0.875rem',fontWeight:500,color:'#1C1B2E'}}>{profDisplay}</div>
+                  <div style={{fontSize:'0.78rem',color:'#7B7A9A'}}>{sede?.nombre}{alumno.aula?` · ${alumno.aula}`:''} · {alumno.tipo}</div>
+                </div>
+              </div>
+            ) : <p style={{color:'#7B7A9A',fontSize:'0.875rem'}}>Sin horario registrado en la hoja.</p>}
+          </div>
+        )}
+
+        {tab==='historial' && (
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            {historial.length===0
+              ? <div className="card" style={{padding:20,textAlign:'center',color:'#7B7A9A',fontSize:'0.875rem'}}>Sin entradas en el historial pedagógico.<br/><span style={{fontSize:'0.78rem'}}>Las observaciones del profesor se añadirán aquí.</span></div>
+              : historial.map((h,i)=>(
+                <div key={i} className="card" style={{padding:16}}>
+                  <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+                    <span className="tag">{h.tipo}</span>
+                    <span style={{fontFamily:'JetBrains Mono',fontSize:'0.72rem',color:'#7B7A9A'}}>{h.fecha}</span>
+                  </div>
+                  <p style={{fontSize:'0.875rem',color:'#1C1B2E',lineHeight:1.6}}>{h.texto}</p>
+                  <p style={{fontSize:'0.72rem',color:'#7B7A9A',marginTop:6}}>Prof. {h.profesor}</p>
+                </div>
+              ))
+            }
+            <button className="btn-ghost" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6,fontSize:'0.875rem'}}>
+              <Icon name="plus" size={13}/> Añadir entrada
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── CALENDARIO ───────────────────────────────────────────────────────────────
+
+function Calendario({ alumnos, profesores }) {
+  const [filterSede, setFilterSede] = useState('');
+  const [filterProf, setFilterProf] = useState('');
+
+  const PCOLORS = {1:'#004aad',2:'#6d28d9',3:'#be185d',4:'#92400e',5:'#065f46',6:'#0e7490'};
+
+  const slots = useMemo(()=> {
+    const result = [];
+    alumnos
+      .filter(a=>!['Baja','No inscrito'].includes(a.estado))
+      .filter(a=>!filterSede || a.sedeId===parseInt(filterSede))
+      .filter(a=>!filterProf || a.profesorId===parseInt(filterProf))
+      .forEach(a => {
+        const dias = a.dias && a.dias.length > 0 ? a.dias : (a.dia ? [a.dia] : []);
+        dias.forEach(dia => {
+          if (a.hora) result.push(Object.assign({}, a, {diaCalendario: dia}));
+        });
+      });
+    return result;
+  },[alumnos, filterSede, filterProf]);
+
+  const horasShow = useMemo(()=>{
+    const all = Array.from(new Set(slots.map(function(sl){return sl.hora;}).filter(Boolean))).sort();
+    return all.length > 0 ? all : HORAS;
+  },[slots]);
+
+  const getSlot = (dia, hora) => slots.filter(s=>s.diaCalendario===dia&&s.hora===hora);
+
+  return (
+    <div style={{display:'flex',flexDirection:'column',height:'100%',overflow:'hidden'}}>
+      <div style={{padding:'22px 24px 14px',flexShrink:0}}>
+        <h1 style={{fontFamily:'Playfair Display',fontSize:'1.75rem',fontWeight:700,color:'#1C1B2E',letterSpacing:'-0.02em'}}>Calendario</h1>
+        <p style={{color:'#7B7A9A',fontSize:'0.875rem',marginTop:4,marginBottom:14}}>Vista semanal — {slots.length} clases</p>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <select value={filterSede} onChange={e=>setFilterSede(e.target.value)}><option value="">Todas las sedes</option>{SEDES.map(s=><option key={s.id} value={s.id}>{s.nombre}</option>)}</select>
+          <select value={filterProf} onChange={e=>setFilterProf(e.target.value)}><option value="">Todos los profesores</option>{profesores.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}</select>
+        </div>
+      </div>
+      <div style={{flex:1,overflowX:'auto',overflowY:'auto',padding:'0 24px 24px'}}>
+        <div className="card" style={{overflow:'hidden',minWidth:680}}>
+          <div style={{display:'grid',gridTemplateColumns:'72px repeat(6,1fr)'}}>
+            <div style={{padding:'9px 8px',background:'#FAFAF6',borderBottom:'1px solid rgba(0,0,0,0.07)'}}/>
+            {DIAS.map(d=>(
+              <div key={d} style={{padding:'9px 6px',textAlign:'center',fontSize:'0.78rem',fontWeight:600,color:'#1C1B2E',borderBottom:'1px solid rgba(0,0,0,0.07)',borderLeft:'1px solid rgba(0,0,0,0.05)',background:'#FAFAF6'}}>{d}</div>
+            ))}
+            {horasShow.map(hora=>(
+              <React.Fragment key={hora}>
+                <div style={{padding:'5px 8px',fontFamily:'JetBrains Mono',fontSize:'0.65rem',color:'#7B7A9A',textAlign:'right',borderBottom:'1px solid rgba(0,0,0,0.04)',paddingTop:7}}>{hora}</div>
+                {DIAS.map(dia=>{
+                  const slot = getSlot(dia, hora);
+                  return (
+                    <div key={dia} style={{borderBottom:'1px solid rgba(0,0,0,0.04)',borderLeft:'1px solid rgba(0,0,0,0.04)',padding:3,minHeight:40}}>
+                      {slot.map((a,i)=>{
+                        const color = a.profesorId ? (PCOLORS[a.profesorId]||'#004aad') : '#004aad';
+                        return (
+                          <div key={i} className="cal-slot" style={{background:`${color}12`,border:`1px solid ${color}30`,color}}>
+                            <div style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{a.nombre.split(' ')[0]}</div>
+                            <div style={{fontSize:'0.58rem',opacity:0.75}}>{a.profesorNombre?.split(' ')[0]||profesores.find(p=>p.id===a.profesorId)?.nombre?.split(' ')[0]||''}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+        <div style={{marginTop:10,display:'flex',gap:14,flexWrap:'wrap'}}>
+          {profesores.map(p=>(
+            <div key={p.id} style={{display:'flex',alignItems:'center',gap:5}}>
+              <span style={{width:9,height:9,borderRadius:3,background:PCOLORS[p.id],display:'inline-block'}}/>
+              <span style={{fontSize:'0.75rem',color:'#7B7A9A'}}>{p.nombre}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── PROFESORES ───────────────────────────────────────────────────────────────
+
+function ProfesoresView({ profesores, alumnos }) {
+  return (
+    <div style={{padding:24,overflowY:'auto',height:'100%'}}>
+      <h1 style={{fontFamily:'Playfair Display',fontSize:'1.75rem',fontWeight:700,color:'#1C1B2E',letterSpacing:'-0.02em'}}>Profesorado</h1>
+      <p style={{color:'#7B7A9A',fontSize:'0.875rem',marginTop:4,marginBottom:20}}>{profesores.length} profesores activos en 2 sedes</p>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:14}}>
+        {profesores.map(prof=>{
+          const sede = SEDES.find(s=>s.id===prof.sedeId);
+          const mis  = alumnos.filter(a=>a.profesorId===prof.id&&a.estado==='Activo');
+          const c    = INST_COLOR[prof.especialidad]||'#004aad';
+          return (
+            <div key={prof.id} className="card" style={{padding:20}}>
+              <div style={{display:'flex',gap:14,marginBottom:16}}>
+                <Avatar initials={prof.avatar} size={48} color={c}/>
+                <div>
+                  <div style={{fontSize:'0.95rem',fontWeight:600,color:'#1C1B2E'}}>{prof.nombre}</div>
+                  <div style={{display:'flex',gap:6,marginTop:4,flexWrap:'wrap'}}><InstBadge inst={prof.especialidad}/><span style={{fontSize:'0.75rem',color:'#7B7A9A'}}>{sede?.nombre}</span></div>
+                  <p style={{fontSize:'0.75rem',color:'#7B7A9A',marginTop:6,lineHeight:1.5}}>{prof.bio}</p>
+                </div>
+              </div>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8,marginBottom:14}}>
+                {[{v:mis.length,l:'alumnos',c},{v:mis.filter(a=>a.tipo==='Grupo').length,l:'en grupo',c:'#6d28d9'},{v:mis.filter(a=>a.estado==='Activo'&&a.pago==='Pendiente').length,l:'pago pend.',c:'#c2410c'}].map((s,i)=>(
+                  <div key={i} style={{textAlign:'center',padding:'8px 4px',background:'#F4F3EB',borderRadius:10}}>
+                    <div style={{fontFamily:'JetBrains Mono',fontWeight:700,fontSize:'1.3rem',color:s.c}}>{s.v}</div>
+                    <div style={{fontSize:'0.68rem',color:'#7B7A9A'}}>{s.l}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{fontSize:'0.68rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:8}}>Alumnos</div>
+              <div style={{display:'flex',flexWrap:'wrap',gap:5}}>
+                {mis.map(a=><span key={a.id} className="tag">{a.nombre.split(' ')[0]}</span>)}
+                {mis.length===0&&<span style={{fontSize:'0.75rem',color:'#7B7A9A'}}>Sin alumnos activos</span>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── SEDES ────────────────────────────────────────────────────────────────────
+
+function SedesView({ alumnos }) {
+  return (
+    <div style={{padding:24,overflowY:'auto',height:'100%'}}>
+      <h1 style={{fontFamily:'Playfair Display',fontSize:'1.75rem',fontWeight:700,color:'#1C1B2E',letterSpacing:'-0.02em'}}>Sedes</h1>
+      <p style={{color:'#7B7A9A',fontSize:'0.875rem',marginTop:4,marginBottom:20}}>Comparativa de centros</p>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}}>
+        {SEDES.map(sede=>{
+          const sa = alumnos.filter(a=>a.sedeId===sede.id&&a.estado==='Activo');
+          const instrDist = ['Piano','Guitarra','Canto','Violín','Batería','Saxofón'].map(i=>({inst:i,n:sa.filter(a=>a.instrumento===i).length})).filter(x=>x.n>0);
+          const pagoPend  = sa.filter(a=>['Pendiente','Vencido'].includes(a.pago)).length;
+          const totalCuotas = sa.reduce((s,a)=>s+(parseFloat(a.cuota)||0),0);
+          return (
+            <div key={sede.id} className="card" style={{padding:24}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:18}}>
+                <div>
+                  <div style={{display:'flex',gap:6,alignItems:'center',marginBottom:4}}><Icon name="location" size={15} style={{color:sede.color}}/><h2 style={{fontFamily:'Playfair Display',fontSize:'1.2rem',fontWeight:700,color:'#1C1B2E'}}>{sede.nombre}</h2></div>
+                  <p style={{fontSize:'0.78rem',color:'#7B7A9A'}}>{sede.address}</p>
+                </div>
+                <span className="badge" style={{background:`${sede.color}12`,color:sede.color,border:`1px solid ${sede.color}30`}}>{sede.aulas.length} aulas</span>
+              </div>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:10,marginBottom:18}}>
+                {[
+                  {l:'Alumnos activos',    v:sa.length,                                    c:sede.color},
+                  {l:'Cuota total / mes',  v:totalCuotas>0?`${totalCuotas}€`:'—',         c:'#15803d'},
+                  {l:'En grupo',           v:sa.filter(a=>a.tipo==='Grupo').length,         c:'#6d28d9'},
+                  {l:'Pagos pendientes',   v:pagoPend,                                      c:'#c2410c'},
+                ].map((s,i)=>(
+                  <div key={i} style={{padding:'12px 14px',background:'#F4F3EB',borderRadius:12}}>
+                    <div style={{fontFamily:'JetBrains Mono',fontWeight:700,fontSize:'1.4rem',color:s.c}}>{s.v}</div>
+                    <div style={{fontSize:'0.75rem',color:'#7B7A9A',marginTop:2}}>{s.l}</div>
+                  </div>
+                ))}
+              </div>
+              <div>
+                <div style={{fontSize:'0.68rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:10}}>Especialidades</div>
+                <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+                  {instrDist.map(d=>(
+                    <span key={d.inst} style={{display:'inline-flex',alignItems:'center',gap:4,padding:'4px 10px',borderRadius:99,fontSize:'0.73rem',fontWeight:600,background:`${INST_COLOR[d.inst]}12`,color:INST_COLOR[d.inst],border:`1px solid ${INST_COLOR[d.inst]}30`}}>
+                      {d.inst} <span style={{fontFamily:'JetBrains Mono',opacity:0.8}}>×{d.n}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── COMUNICACIÓN ─────────────────────────────────────────────────────────────
+
+function Comunicacion({ alumnos, profesores }) {
+  const [target,  setTarget]  = useState('alumno');
+  const [targetId,setTargetId]= useState('');
+  const [mensaje, setMensaje] = useState('');
+  const [canal,   setCanal]   = useState('whatsapp');
+  const [sent,    setSent]    = useState(false);
+  const [log, setLog] = useState([
+    {fecha:'2026-04-29 10:30',dest:'Grupo Guitarra Iniciación', tipo:'Recordatorio clase',     canal:'WhatsApp'},
+    {fecha:'2026-04-28 18:00',dest:'Sofía Ramírez',             tipo:'Aviso cambio horario',   canal:'Email'},
+    {fecha:'2026-04-27 09:00',dest:'Sede Sevilla Este',         tipo:'Recordatorio matrícula', canal:'Email'},
+  ]);
+  const targets = {
+    alumno:  {label:'Alumno',         opts:alumnos.map(a=>({id:a.id,label:a.nombre}))},
+    profesor:{label:'Profesor',       opts:profesores.map(p=>({id:p.id,label:p.nombre}))},
+    sede:    {label:'Sede completa',  opts:SEDES.map(s=>({id:s.id,label:s.nombre}))},
+    todos:   {label:'Todos',          opts:[{id:'all',label:'Todos los alumnos activos'}]},
+  };
+  const handleSend=()=>{
+    if(!mensaje.trim()) return;
+    const dest=target==='todos'?'Todos los alumnos':(targets[target].opts.find(o=>String(o.id)===String(targetId))?.label||'—');
+    setLog(l=>[{fecha:new Date().toLocaleString('es-ES',{hour12:false}).replace(',',''),dest,tipo:'Mensaje manual',canal:canal==='whatsapp'?'WhatsApp':canal==='email'?'Email':'SMS'},...l]);
+    setSent(true); setMensaje(''); setTimeout(()=>setSent(false),2000);
+  };
+  return (
+    <div style={{padding:24,overflowY:'auto',height:'100%'}}>
+      <h1 style={{fontFamily:'Playfair Display',fontSize:'1.75rem',fontWeight:700,color:'#1C1B2E',letterSpacing:'-0.02em'}}>Comunicación</h1>
+      <p style={{color:'#7B7A9A',fontSize:'0.875rem',marginTop:4,marginBottom:20}}>Mensajería rápida y automatizaciones</p>
+      <div style={{display:'grid',gridTemplateColumns:'1.2fr 1fr',gap:18}}>
+        <div className="card" style={{padding:20}}>
+          <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.9rem',marginBottom:14}}>Enviar mensaje</h3>
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            <div>
+              <div style={{fontSize:'0.7rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:8}}>Destinatario</div>
+              <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:8}}>
+                {Object.entries(targets).map(function(entry){var k=entry[0];var v=entry[1];return(
+                  <button key={k} onClick={()=>{setTarget(k);setTargetId('');}} style={{padding:'5px 12px',borderRadius:99,fontSize:'0.78rem',fontWeight:600,cursor:'pointer',transition:'all 0.15s',background:target===k?'#004aad':'rgba(0,0,0,0.04)',color:target===k?'#fff':'#7B7A9A',border:`1px solid ${target===k?'#004aad':'rgba(0,0,0,0.1)'}`}}>{v.label}</button>
+                );})}
+              </div>
+              {target!=='todos'&&<select value={targetId} onChange={e=>setTargetId(e.target.value)} style={{width:'100%'}}><option value="">Seleccionar…</option>{targets[target].opts.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select>}
+            </div>
+            <div>
+              <div style={{fontSize:'0.7rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:8}}>Canal</div>
+              <div style={{display:'flex',gap:8}}>
+                {[{id:'whatsapp',l:'WhatsApp'},{id:'email',l:'Email'},{id:'sms',l:'SMS'}].map(c=>(
+                  <button key={c.id} onClick={()=>setCanal(c.id)} style={{flex:1,padding:'8px',borderRadius:10,fontWeight:600,fontSize:'0.8rem',cursor:'pointer',background:canal===c.id?'#004aad':'rgba(0,0,0,0.04)',color:canal===c.id?'#fff':'#7B7A9A',border:`1px solid ${canal===c.id?'#004aad':'rgba(0,0,0,0.1)'}`,transition:'all 0.15s'}}>{c.l}</button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div style={{fontSize:'0.7rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:6}}>Mensaje</div>
+              <textarea value={mensaje} onChange={e=>setMensaje(e.target.value)} rows={4} placeholder="Escribe tu mensaje…" style={{width:'100%',resize:'vertical'}}/>
+            </div>
+            {sent
+              ? <div style={{display:'flex',alignItems:'center',gap:6,color:'#15803d',fontSize:'0.875rem'}}><Icon name="check" size={15}/> Enviado correctamente</div>
+              : <button className="btn-primary" style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6}} onClick={handleSend} disabled={!mensaje.trim()}><Icon name="message" size={14}/> Enviar mensaje</button>
+            }
+          </div>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+          <div className="card" style={{padding:18}}>
+            <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.875rem',marginBottom:10}}>Automatizaciones activas</h3>
+            {[{l:'Aviso 24h antes de clase',active:true},{l:'Aviso 2h antes de clase de prueba',active:true},{l:'Recordatorio mensual matrícula',active:true},{l:'Aviso pago pendiente',active:false}].map((a,i)=>(
+              <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 12px',borderRadius:10,background:a.active?'rgba(21,128,61,0.05)':'rgba(0,0,0,0.02)',border:`1px solid ${a.active?'rgba(21,128,61,0.14)':'rgba(0,0,0,0.07)'}`,marginBottom:5}}>
+                <span style={{fontSize:'0.78rem',color:'#1C1B2E'}}>{a.l}</span>
+                <div style={{display:'flex',alignItems:'center',gap:5}}><span style={{width:6,height:6,borderRadius:'50%',background:a.active?'#15803d':'#ef4444',display:'inline-block'}}/><span style={{fontSize:'0.7rem',color:'#7B7A9A'}}>{a.active?'Activo':'Inactivo'}</span></div>
+              </div>
+            ))}
+          </div>
+          <div className="card" style={{padding:18}}>
+            <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.875rem',marginBottom:10}}>Historial reciente</h3>
+            {log.slice(0,5).map((l,i)=>(
+              <div key={i} style={{padding:'9px 12px',borderRadius:10,background:'#F4F3EB',border:'1px solid rgba(0,0,0,0.06)',marginBottom:5}}>
+                <div style={{display:'flex',justifyContent:'space-between'}}>
+                  <span style={{fontSize:'0.78rem',fontWeight:500,color:'#1C1B2E',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:160}}>{l.dest}</span>
+                  <span style={{fontFamily:'JetBrains Mono',fontSize:'0.68rem',color:'#7B7A9A',flexShrink:0,marginLeft:6}}>{l.canal}</span>
+                </div>
+                <div style={{fontSize:'0.7rem',color:'#7B7A9A',marginTop:2}}>{l.tipo} · {l.fecha}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+
+function App() {
+  const [view,         setView]         = useState('dashboard');
+  const [selAlum,      setSelAlum]      = useState(null);
+  const [alumnos,      setAlumnos]      = useState(DEMO_ALUMNOS);
+  const [apiUrl,       setApiUrl]       = useState(()=>localStorage.getItem('dm_sheets_url')||'');
+  const [connected,    setConnected]    = useState(false);
+  const [loading,      setLoading]      = useState(false);
+  const [syncError,    setSyncError]    = useState('');
+  const [lastSync,     setLastSync]     = useState(null);
+  const [showConnect,  setShowConnect]  = useState(false);
+
+  const loadFromSheets = useCallback((url) => {
+    if (!url) return;
+    setLoading(true);
+    setSyncError('');
+    fetch(url)
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(data => {
+        if (data.ok && Array.isArray(data.alumnos) && data.alumnos.length > 0) {
+          setAlumnos(data.alumnos.map(mapSheetRow));
+          setConnected(true);
+          setLastSync(new Date());
+          setSyncError('');
+        } else if (!data.ok) {
+          throw new Error(data.error || 'La hoja devolvió un error');
+        } else {
+          throw new Error('La hoja no contiene datos de alumnos');
+        }
+      })
+      .catch(e => {
+        setSyncError(e.message);
+        setConnected(false);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Carga automática al inicio si hay URL guardada
+  useEffect(() => {
+    if (apiUrl) loadFromSheets(apiUrl);
+  }, []);
+
+  const handleSaveUrl = (url) => {
+    const clean = url.trim();
+    if (!clean) return;
+    localStorage.setItem('dm_sheets_url', clean);
+    setApiUrl(clean);
+    loadFromSheets(clean);
+    setTimeout(()=>{ if(!syncError) setShowConnect(false); }, 1800);
+  };
+
+  const handleDisconnect = () => {
+    localStorage.removeItem('dm_sheets_url');
+    setApiUrl('');
+    setConnected(false);
+    setAlumnos(DEMO_ALUMNOS);
+    setLastSync(null);
+    setSyncError('');
+    setShowConnect(false);
+  };
+
+  const navigate = useCallback(v => { setView(v); if(v!=='alumno_detail') setSelAlum(null); }, []);
+
+  return (
+    <div style={{display:'flex',height:'100vh',overflow:'hidden'}}>
+      {showConnect && (
+        <ConnectModal
+          currentUrl={apiUrl}
+          onSave={handleSaveUrl}
+          onDisconnect={handleDisconnect}
+          onClose={()=>setShowConnect(false)}
+          loading={loading}
+          error={syncError}
+        />
+      )}
+
+      <Sidebar
+        view={view}
+        setView={navigate}
+        connected={connected}
+        lastSync={lastSync}
+        loading={loading}
+        onOpenConnect={()=>setShowConnect(true)}
+      />
+
+      <div style={{flex:1,overflow:'hidden',display:'flex',flexDirection:'column',background:'#F4F3EB'}}>
+        {view==='dashboard'     && <Dashboard    alumnos={alumnos} profesores={PROFESORES} setView={navigate} setSelAlum={setSelAlum} connected={connected}/>}
+        {view==='alumnos'       && <AlumnosList  alumnos={alumnos} profesores={PROFESORES} setSelAlum={setSelAlum} setView={navigate} onRefresh={()=>loadFromSheets(apiUrl)} loading={loading}/>}
+        {view==='alumno_detail' && selAlum && <AlumnoDetail alumno={selAlum} alumnos={alumnos} profesores={PROFESORES} onBack={()=>navigate('alumnos')}/>}
+        {view==='calendario'    && <Calendario   alumnos={alumnos} profesores={PROFESORES}/>}
+        {view==='profesores'    && <ProfesoresView profesores={PROFESORES} alumnos={alumnos}/>}
+        {view==='sedes'         && <SedesView    alumnos={alumnos}/>}
+        {view==='comunicacion'  && <Comunicacion alumnos={alumnos} profesores={PROFESORES}/>}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
