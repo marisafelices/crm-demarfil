@@ -37,6 +37,20 @@ select option { background:#fff; color:#1C1B2E; }
 .tag { display:inline-flex; align-items:center; background:rgba(0,74,173,0.08); border:1px solid rgba(0,74,173,0.18); color:#004aad; border-radius:6px; padding:2px 8px; font-size:0.72rem; font-weight:500; }
 .spin { animation:spin 1s linear infinite; display:inline-block; }
 @keyframes spin { to { transform:rotate(360deg); } }
+/* ── RESPONSIVE MÓVIL ──────────────────────────────────────────────────────── */
+@media (max-width:767px){
+  .dm-sidebar   { display:none !important; }
+  .dm-bottom-nav{ display:flex !important; }
+  .dm-content   { height:calc(100vh - 60px) !important; flex:none !important; width:100% !important; }
+  .dm-stats-grid{ grid-template-columns:repeat(2,1fr) !important; gap:10px !important; }
+  .dm-two-col   { grid-template-columns:1fr !important; }
+  .dm-table-wrap{ display:none !important; }
+  .dm-cards-wrap{ display:flex !important; flex-direction:column; gap:10px; }
+}
+@media (min-width:768px){
+  .dm-bottom-nav{ display:none !important; }
+  .dm-cards-wrap{ display:none !important; }
+}
 </style>
 </head>
 <body>
@@ -496,7 +510,8 @@ function Sidebar({ view, setView, connected, lastSync, loading, onOpenConnect })
   const syncStr = lastSync ? lastSync.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}) : null;
 
   return (
-    <div style={{width:220,background:'#fff',borderRight:'1px solid rgba(0,0,0,0.07)',display:'flex',flexDirection:'column',height:'100%',flexShrink:0}}>
+    <>
+    <div className="dm-sidebar" style={{width:220,background:'#fff',borderRight:'1px solid rgba(0,0,0,0.07)',display:'flex',flexDirection:'column',height:'100%',flexShrink:0}}>
       <div style={{padding:'18px 16px 14px',borderBottom:'1px solid rgba(0,0,0,0.07)'}}>
         <div style={{display:'flex',alignItems:'center',gap:10}}>
           <img src="ChatGPT Image 30 abr 2026, 11_56_57.png" alt="DeMarfil" style={{width:32,height:32,objectFit:'contain'}} onError={e=>e.target.style.display='none'}/>
@@ -543,6 +558,15 @@ function Sidebar({ view, setView, connected, lastSync, loading, onOpenConnect })
         </div>
       </div>
     </div>
+    <nav className="dm-bottom-nav" style={{position:'fixed',bottom:0,left:0,right:0,height:60,background:'#fff',borderTop:'1px solid rgba(0,0,0,0.07)',zIndex:200,alignItems:'stretch'}}>
+      {nav.map(n=>(
+        <button key={n.id} onClick={()=>setView(n.id)} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,background:'none',border:'none',cursor:'pointer',color:(view===n.id||(view==='alumno_detail'&&n.id==='alumnos'))?'#004aad':'#7B7A9A',padding:'6px 2px',fontFamily:'inherit',transition:'color 0.15s'}}>
+          <Icon name={n.icon} size={20} style={{color:'inherit'}}/>
+          <span style={{fontSize:'0.52rem',fontWeight:(view===n.id)?700:500,letterSpacing:'0.02em'}}>{n.label}</span>
+        </button>
+      ))}
+    </nav>
+    </>
   );
 }
 
@@ -579,7 +603,7 @@ function Dashboard({ alumnos, profesores, setView, setSelAlum, connected }) {
         </div>
       </div>
 
-      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:14}}>
+      <div className="dm-stats-grid" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:14}}>
         {stats.map((s,i)=>(
           <div key={i} className="card" style={{padding:'18px 20px'}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
@@ -592,7 +616,7 @@ function Dashboard({ alumnos, profesores, setView, setSelAlum, connected }) {
         ))}
       </div>
 
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+      <div className="dm-two-col" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
         <div className="card" style={{padding:20}}>
           <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.875rem',marginBottom:16,display:'flex',alignItems:'center',gap:6}}>
             <Icon name="music" size={14} style={{color:'#7B7A9A'}}/> Por instrumento
@@ -708,7 +732,7 @@ function AlumnosList({ alumnos, profesores, setSelAlum, setView, onRefresh, load
       </div>
 
       <div style={{flex:1,overflowY:'auto',padding:'0 24px 24px'}}>
-        <div className="card" style={{overflow:'hidden'}}>
+        <div className="card dm-table-wrap" style={{overflow:'hidden'}}>
           <table style={{width:'100%',borderCollapse:'collapse'}}>
             <thead>
               <tr style={{borderBottom:'1px solid rgba(0,0,0,0.07)',background:'#FAFAF6'}}>
@@ -761,6 +785,31 @@ function AlumnosList({ alumnos, profesores, setSelAlum, setView, onRefresh, load
               <p style={{fontSize:'0.875rem'}}>No se encontraron alumnos con estos filtros</p>
             </div>
           )}
+        </div>
+        {/* Vista de tarjetas — solo móvil */}
+        <div className="dm-cards-wrap" style={{display:'none'}}>
+          {filtered.map(function(a){
+            var sede=SEDES.find(function(s){return s.id===a.sedeId;});
+            return (
+              <div key={a.id} onClick={function(){setSelAlum(a);setView('alumno_detail');}}
+                   style={{background:'#fff',border:'1px solid rgba(0,0,0,0.08)',borderRadius:14,padding:'14px 16px',cursor:'pointer'}}>
+                <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:8}}>
+                  <Avatar initials={getInitials(a.nombre)} size={42} color={INST_COLOR[a.instrumento]||'#004aad'}/>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.9rem',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{a.nombre}</div>
+                    <div style={{fontSize:'0.75rem',color:'#7B7A9A',marginTop:2}}>{a.instrumento} · {a.nivel}</div>
+                  </div>
+                  <StatusBadge status={a.estado}/>
+                </div>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+                  {sede&&<span style={{fontSize:'0.72rem',color:'#7B7A9A'}}>{sede.nombre}</span>}
+                  {a.dia&&a.hora&&<span style={{fontFamily:'JetBrains Mono',fontSize:'0.72rem',color:'#7B7A9A'}}>{a.dia} {a.hora}</span>}
+                  {a.pago&&<PagoBadge pago={a.pago}/>}
+                </div>
+              </div>
+            );
+          })}
+          {filtered.length===0&&<div style={{textAlign:'center',padding:'2rem',color:'#7B7A9A',fontSize:'0.875rem',background:'#fff',borderRadius:14}}>No se encontraron alumnos</div>}
         </div>
       </div>
     </div>
@@ -826,7 +875,7 @@ function AlumnoDetail({ alumno, alumnos, profesores, onBack }) {
 
       <div style={{flex:1,overflowY:'auto',padding:24}}>
         {tab==='info' && (
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+          <div className="dm-two-col" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
             <div className="card" style={{padding:20,display:'flex',flexDirection:'column',gap:14}}>
               <h3 style={{fontSize:'0.72rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600}}>Contacto</h3>
               <div style={{display:'flex',gap:10}}><Icon name="phone" size={13} style={{color:'#7B7A9A',marginTop:2}}/><div><div style={{fontSize:'0.7rem',color:'#7B7A9A'}}>Teléfono</div><div style={{fontFamily:'JetBrains Mono',fontSize:'0.85rem',color:'#1C1B2E'}}>{alumno.telefono||'—'}</div></div></div>
@@ -853,7 +902,7 @@ function AlumnoDetail({ alumno, alumnos, profesores, onBack }) {
         )}
 
         {tab==='economico' && (
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+          <div className="dm-two-col" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
             <div className="card" style={{padding:20}}>
               <h3 style={{fontSize:'0.72rem',textTransform:'uppercase',letterSpacing:'0.07em',color:'#7B7A9A',fontWeight:600,marginBottom:16}}>Cuota mensual</h3>
               {alumno.cuota ? (
@@ -1057,7 +1106,7 @@ function SedesView({ alumnos }) {
     <div style={{padding:24,overflowY:'auto',height:'100%'}}>
       <h1 style={{fontFamily:'Playfair Display',fontSize:'1.75rem',fontWeight:700,color:'#1C1B2E',letterSpacing:'-0.02em'}}>Sedes</h1>
       <p style={{color:'#7B7A9A',fontSize:'0.875rem',marginTop:4,marginBottom:20}}>Comparativa de centros</p>
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}}>
+      <div className="dm-two-col" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18}}>
         {SEDES.map(sede=>{
           const sa = alumnos.filter(a=>a.sedeId===sede.id&&a.estado==='Activo');
           const instrDist = ['Piano','Guitarra','Canto','Violín','Batería','Saxofón'].map(i=>({inst:i,n:sa.filter(a=>a.instrumento===i).length})).filter(x=>x.n>0);
@@ -1132,7 +1181,7 @@ function Comunicacion({ alumnos, profesores }) {
     <div style={{padding:24,overflowY:'auto',height:'100%'}}>
       <h1 style={{fontFamily:'Playfair Display',fontSize:'1.75rem',fontWeight:700,color:'#1C1B2E',letterSpacing:'-0.02em'}}>Comunicación</h1>
       <p style={{color:'#7B7A9A',fontSize:'0.875rem',marginTop:4,marginBottom:20}}>Mensajería rápida y automatizaciones</p>
-      <div style={{display:'grid',gridTemplateColumns:'1.2fr 1fr',gap:18}}>
+      <div className="dm-two-col" style={{display:'grid',gridTemplateColumns:'1.2fr 1fr',gap:18}}>
         <div className="card" style={{padding:20}}>
           <h3 style={{fontWeight:600,color:'#1C1B2E',fontSize:'0.9rem',marginBottom:14}}>Enviar mensaje</h3>
           <div style={{display:'flex',flexDirection:'column',gap:12}}>
@@ -1280,7 +1329,7 @@ function App() {
         onOpenConnect={()=>setShowConnect(true)}
       />
 
-      <div style={{flex:1,overflow:'hidden',display:'flex',flexDirection:'column',background:'#F4F3EB'}}>
+      <div className="dm-content" style={{flex:1,overflow:'hidden',display:'flex',flexDirection:'column',background:'#F4F3EB'}}>
         {view==='dashboard'     && <Dashboard    alumnos={alumnos} profesores={PROFESORES} setView={navigate} setSelAlum={setSelAlum} connected={connected}/>}
         {view==='alumnos'       && <AlumnosList  alumnos={alumnos} profesores={PROFESORES} setSelAlum={setSelAlum} setView={navigate} onRefresh={()=>loadFromSheets(apiUrl)} loading={loading}/>}
         {view==='alumno_detail' && selAlum && <AlumnoDetail alumno={selAlum} alumnos={alumnos} profesores={PROFESORES} onBack={()=>navigate('alumnos')}/>}
